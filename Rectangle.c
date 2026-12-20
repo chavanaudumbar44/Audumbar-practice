@@ -17,7 +17,7 @@ int area(Rect* r) {
 // Function to print the dimensions
 void show(Rect* r) {
     printf("Rectangle's Width: %d, " 
-          "Height: %d\n", r->w, r->h);
+          "Height: %d\n", r->w, r->h);x
 }
 
 // Function to set width 
@@ -48,3 +48,14 @@ int main() {
     printf("Rectangle Area: %d", r.area(&r));
     return 0;
 }
+
+
+
+
+ls
+
+
+
+
+
+
