@@ -1,0 +1,111 @@
+#include <ESP8266WiFi.h>
+#include <ESP8266WebServer.h>
+
+// WiFi Credentials
+const char* ssid = "YOUR_WIFI_NAME";
+const char* password = "YOUR_WIFI_PASSWORD";
+
+// Web Server
+ESP8266WebServer server(80);
+
+// Relay Pins
+#define LIGHT D1
+#define FAN   D2
+
+// Relay Active LOW
+#define ON  LOW
+#define OFF HIGH
+
+void handleRoot()
+{
+  String webpage = R"rawliteral(
+  <html>
+  <head>
+    <title>Smart Home Automation</title>
+  </head>
+
+  <body>
+    <h1>Smart Home Control</h1>
+
+    <h2>Light Control</h2>
+    <a href="/light/on">Light ON</a>
+    <br>
+    <a href="/light/off">Light OFF</a>
+
+    <h2>Fan Control</h2>
+    <a href="/fan/on">Fan ON</a>
+    <br>
+    <a href="/fan/off">Fan OFF</a>
+
+  </body>
+  </html>
+  )rawliteral";
+
+  server.send(200, "text/html", webpage);
+}
+
+void setup()
+{
+  Serial.begin(115200);
+
+  pinMode(LIGHT, OUTPUT);
+  pinMode(FAN, OUTPUT);
+
+  digitalWrite(LIGHT, OFF);
+  digitalWrite(FAN, OFF);
+
+  WiFi.begin(ssid, password);
+
+  Serial.println("Connecting to WiFi...");
+
+  while (WiFi.status() != WL_CONNECTED)
+  {
+    delay(500);
+    Serial.print(".");
+  }
+
+  Serial.println();
+  Serial.println("WiFi Connected!");
+
+  Serial.print("IP Address: ");
+  Serial.println(WiFi.localIP());
+
+  server.on("/", handleRoot);
+
+  server.on("/light/on", []()
+  {
+    digitalWrite(LIGHT, ON);
+    server.sendHeader("Location", "/");
+    server.send(303);
+  });
+
+  server.on("/light/off", []()
+  {
+    digitalWrite(LIGHT, OFF);
+    server.sendHeader("Location", "/");
+    server.send(303);
+  });
+
+  server.on("/fan/on", []()
+  {
+    digitalWrite(FAN, ON);
+    server.sendHeader("Location", "/");
+    server.send(303);
+  });
+
+  server.on("/fan/off", []()
+  {
+    digitalWrite(FAN, OFF);
+    server.sendHeader("Location", "/");
+    server.send(303);
+  });
+
+  server.begin();
+
+  Serial.println("Web Server Started!");
+}
+
+void loop()
+{
+  server.handleClient();
+}
